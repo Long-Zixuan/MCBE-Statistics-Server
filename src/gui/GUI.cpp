@@ -174,7 +174,6 @@ void updateImGui() {
 				memUsage = getMemoryUsage();
 				updateTimer = 0.5f;
 			}
-			ImGui::Text("Version:1.0.0");
 			ImGui::Text("FPS: %.01f", framerate);
 			ImGui::Text("Frame Time: %.01fms", deltaTime * 1000.0f);
 			ImGui::Text("CPU: %.01f%%", cpuUsage);
@@ -207,6 +206,8 @@ void updateImGui() {
 		if (showCredits) {
 			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 10, 420), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
 			if (ImGui::Begin("Credits", &showCredits)) {
+				ImGui::Text("LoongLy MCBE Statistics Server（LMSS）");
+				ImGui::Text("Version: 1.0.0");
 				ImGui::Text("© LoongLy SoftWare 2026");
 				ImGui::Text("source: https://github.com/Long-Zixuan/MCBE_FPS");
 			}
