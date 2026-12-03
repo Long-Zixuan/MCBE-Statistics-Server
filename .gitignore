@@ -1,0 +1,26 @@
+# Build outputs
+/build/
+/dist/
+/.xmake/
+
+# CMake
+/CMakeFiles/
+/CMakeCache.txt
+cmake_install.cmake
+*.cmake.user
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# IDE / editor
+.idea/
+.vscode/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
