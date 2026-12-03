@@ -8,7 +8,8 @@
 #include "Options.h"
 using namespace brd;
 
-void SetupImGuiStyle() {
+void SetupImGuiStyle() 
+{
 	// Hazy Dark style by kaitabuchi314 from ImThemes
 	ImGuiStyle& style = ImGui::GetStyle();
 
@@ -97,8 +98,10 @@ void SetupImGuiStyle() {
 	style.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.8f, 0.8f, 0.8f, 0.35f);
 }
 
-void initializeImGui(bool isDx12) {
-	if (ImGui::GetCurrentContext()) {
+void initializeImGui(bool isDx12) 
+{
+	if (ImGui::GetCurrentContext()) 
+	{
 		return;
 	}
 
@@ -118,7 +121,8 @@ void initializeImGui(bool isDx12) {
 	io.FontDefault = io.Fonts->AddFontFromMemoryTTF(pFontData, fileSize, 24.0f, &fontConfig);
 
 	io.IniFilename = nullptr;
-	if (isDx12) {
+	if (isDx12) 
+	{
 		unsigned char *pixels;
 		int width, height;
 		io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
@@ -127,7 +131,8 @@ void initializeImGui(bool isDx12) {
 
 inline bool JustChangedKey = false;
 
-void updateImGui() {
+void updateImGui() 
+{
 	static bool showHardwareInfo = false;
 	static bool showCredits = false;
 
@@ -135,25 +140,31 @@ void updateImGui() {
 	updateOptions();
 
 	ImGui::NewFrame();
-	if (Options::showImGui) {
+	if (Options::showImGui) 
+	{
 		auto &io = ImGui::GetIO();
 
-		if (io.FontGlobalScale != Options::fontSize.get()) {
+		if (io.FontGlobalScale != Options::fontSize.get()) 
+		{
 			io.FontGlobalScale = Options::fontSize.get();
 		}
 
 		ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 10, 10), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
 		if (ImGui::Begin("LMSS", Options::showImGui.ptr(),
 						 ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar)) {
-			if (ImGui::BeginMenuBar()) {
-				if (ImGui::BeginMenu("Windows")) {
+			if (ImGui::BeginMenuBar()) 
+			{
+				if (ImGui::BeginMenu("Windows")) 
+				{
 					ImGui::SliderFloat("Font size", &Options::fontSize.get(), 0.5f, 4.0f, "%.2f");
 					ImGui::EndMenu();
 				}
-				if (ImGui::MenuItem("Hardware info")) {
+				if (ImGui::MenuItem("Hardware info")) 
+				{
 					showHardwareInfo = true;
 				}
-				if (ImGui::MenuItem("Credits")) {
+				if (ImGui::MenuItem("Credits")) 
+				{
 					showCredits = true;
 				}
 				ImGui::EndMenuBar();
@@ -166,7 +177,8 @@ void updateImGui() {
 			static float memUsage = 0.0f;
 			static float updateTimer = 0.5f;
 			updateTimer -= io.DeltaTime;
-			if (updateTimer <= 0) {
+			if (updateTimer <= 0) 
+			{
 				framerate = io.Framerate;
 				deltaTime = io.DeltaTime;
 				cpuUsage = getCpuUsage();
@@ -182,7 +194,8 @@ void updateImGui() {
 		}
 		ImGui::End();
 
-		if (showHardwareInfo) {
+		if (showHardwareInfo) 
+		{
 			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 10, 220), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
 			if (ImGui::Begin("Hardware info", &showHardwareInfo)) {
 				ImGui::SeparatorText("CPU Info");
@@ -203,9 +216,11 @@ void updateImGui() {
 			ImGui::End();
 		}
 
-		if (showCredits) {
+		if (showCredits) 
+		{
 			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 10, 420), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
-			if (ImGui::Begin("Credits", &showCredits)) {
+			if (ImGui::Begin("Credits", &showCredits)) 
+			{
 				ImGui::Text("LoongLy MCBE Statistics Server(LMSS)");
 				ImGui::Text("Version: 1.0.0");
 				ImGui::Text("© LoongLy SoftWare 2026");
@@ -217,28 +232,33 @@ void updateImGui() {
 	ImGui::EndFrame();
 }
 
-void updateOptions() {
+void updateOptions() 
+{
 	static float saveTimer = 0.0f;
 
-	if (Options::isDirty()) {
+	if (Options::isDirty()) 
+	{
 		saveTimer = 3.0f;
 	}
 	Options::record();
 
 	if (saveTimer > 0.0f) {
 		saveTimer -= ImGui::GetIO().DeltaTime;
-		if (saveTimer <= 0.0f) {
+		if (saveTimer <= 0.0f) 
+		{
 			saveTimer = 0.0f;
 			Options::save();
 		}
 	}
 }
 
-static bool isValidImGuiKey(int key) {
+static bool isValidImGuiKey(int key) 
+{
 	return key >= ImGuiKey_NamedKey_BEGIN && key < ImGuiKey_NamedKey_END;
 }
 
-void updateKeys() {
+void updateKeys() 
+{
 	static bool prevToggleImGui = false;
 
 	bool toggleImGui = false;

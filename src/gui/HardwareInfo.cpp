@@ -16,9 +16,11 @@
 namespace {
 LUID g_currentLuid = {};
 
-std::string wideToNarrow(const wchar_t *w) {
+std::string wideToNarrow(const wchar_t *w) 
+{
 	int len = WideCharToMultiByte(CP_UTF8, 0, w, -1, nullptr, 0, nullptr, nullptr);
-	if (len <= 0) {
+	if (len <= 0) 
+	{
 		return std::string();
 	}
 	std::string s((size_t)len - 1, 0);
@@ -27,26 +29,31 @@ std::string wideToNarrow(const wchar_t *w) {
 }
 } // namespace
 
-void setCurrentAdapterLuid(LUID luid) {
+void setCurrentAdapterLuid(LUID luid) 
+{
 	g_currentLuid = luid;
 }
 
-float getCpuUsage() {
+float getCpuUsage() 
+{
 	static FILETIME prevIdle = {};
 	static FILETIME prevKernel = {};
 	static FILETIME prevUser = {};
 	static bool first = true;
 
 	FILETIME idle, kernel, user;
-	if (!GetSystemTimes(&idle, &kernel, &user)) {
+	if (!GetSystemTimes(&idle, &kernel, &user)) 
+	{
 		return 0.0f;
 	}
 
-	auto toU64 = [](const FILETIME &ft) -> ULONGLONG {
+	auto toU64 = [](const FILETIME &ft) -> ULONGLONG 
+	{
 		return ((ULONGLONG)ft.dwHighDateTime << 32) | (ULONGLONG)ft.dwLowDateTime;
 	};
 
-	if (first) {
+	if (first) 
+	{
 		prevIdle = idle;
 		prevKernel = kernel;
 		prevUser = user;
@@ -62,7 +69,8 @@ float getCpuUsage() {
 	prevUser = user;
 
 	ULONGLONG total = dKernel + dUser;
-	if (total == 0) {
+	if (total == 0) 
+	{
 		return 0.0f;
 	}
 
@@ -72,31 +80,37 @@ float getCpuUsage() {
 	return usage;
 }
 
-float getMemoryUsage() {
+float getMemoryUsage() 
+{
 	MEMORYSTATUSEX m = {};
 	m.dwLength = sizeof(m);
-	if (!GlobalMemoryStatusEx(&m)) {
+	if (!GlobalMemoryStatusEx(&m)) 
+	{
 		return 0.0f;
 	}
 	return (float)m.dwMemoryLoad;
 }
 
-uint64_t getTotalMemoryBytes() {
+uint64_t getTotalMemoryBytes() 
+{
 	MEMORYSTATUSEX m = {};
 	m.dwLength = sizeof(m);
-	if (!GlobalMemoryStatusEx(&m)) {
+	if (!GlobalMemoryStatusEx(&m)) 
+	{
 		return 0;
 	}
 	return (uint64_t)m.ullTotalPhys;
 }
 
-uint32_t getCpuCoreCount() {
+uint32_t getCpuCoreCount() 
+{
 	SYSTEM_INFO si;
 	GetSystemInfo(&si);
 	return si.dwNumberOfProcessors;
 }
 
-std::string getCpuName() {
+std::string getCpuName() 
+{
 	char name[256] = {};
 	DWORD size = sizeof(name);
 	HKEY key = nullptr;
@@ -107,16 +121,19 @@ std::string getCpuName() {
 						 (LPBYTE)name, &size);
 		RegCloseKey(key);
 	}
-	if (name[0] == '\0') {
+	if (name[0] == '\0') 
+	{
 		return "Unknown CPU";
 	}
 	return std::string(name);
 }
 
-uint32_t getCpuFrequencyMHz() {
+uint32_t getCpuFrequencyMHz() 
+{
 	static uint32_t cached = 0;
 	static bool done = false;
-	if (done) {
+	if (done) 
+	{
 		return cached;
 	}
 	done = true;
@@ -134,10 +151,12 @@ uint32_t getCpuFrequencyMHz() {
 	return cached;
 }
 
-std::string getMemoryVendor() {
+std::string getMemoryVendor() 
+{
 	static std::string cached;
 	static bool done = false;
-	if (done) {
+	if (done) 
+	{
 		return cached;
 	}
 	done = true;
@@ -189,11 +208,13 @@ std::string getMemoryVendor() {
 		locator->Release();
 	}
 
-	if (comInitialized) {
+	if (comInitialized) 
+	{
 		CoUninitialize();
 	}
 
-	if (cached.empty()) {
+	if (cached.empty()) 
+	{
 		cached = "Unknown";
 	}
 	return cached;
@@ -201,29 +222,35 @@ std::string getMemoryVendor() {
 
 // Enumerate DXGI adapters and return the one matching the current adapter LUID
 // (falling back to adapter 0).
-static void getGpuAdapter(DXGI_ADAPTER_DESC1 &outDesc, bool &found) {
+static void getGpuAdapter(DXGI_ADAPTER_DESC1 &outDesc, bool &found) 
+{
 	found = false;
 	IDXGIFactory1 *factory = nullptr;
-	if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) {
+	if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) 
+	{
 		return;
 	}
 
 	DXGI_ADAPTER_DESC1 fallback = {};
 	bool haveFallback = false;
 
-	for (UINT i = 0;; ++i) {
+	for (UINT i = 0;; ++i) 
+	{
 		IDXGIAdapter1 *adapter = nullptr;
-		if (factory->EnumAdapters1(i, &adapter) == DXGI_ERROR_NOT_FOUND) {
+		if (factory->EnumAdapters1(i, &adapter) == DXGI_ERROR_NOT_FOUND) 
+		{
 			break;
 		}
 		DXGI_ADAPTER_DESC1 desc = {};
 		adapter->GetDesc1(&desc);
-		if (!haveFallback) {
+		if (!haveFallback) 
+		{
 			fallback = desc;
 			haveFallback = true;
 		}
 		if (desc.AdapterLuid.HighPart == g_currentLuid.HighPart &&
-			desc.AdapterLuid.LowPart == g_currentLuid.LowPart) {
+			desc.AdapterLuid.LowPart == g_currentLuid.LowPart) 
+		{
 			outDesc = desc;
 			found = true;
 			adapter->Release();
@@ -233,13 +260,15 @@ static void getGpuAdapter(DXGI_ADAPTER_DESC1 &outDesc, bool &found) {
 	}
 	factory->Release();
 
-	if (!found && haveFallback) {
+	if (!found && haveFallback) 
+	{
 		outDesc = fallback;
 		found = true;
 	}
 }
 
-std::string getGpuName() {
+std::string getGpuName() 
+{
 	DXGI_ADAPTER_DESC1 desc = {};
 	bool found = false;
 	getGpuAdapter(desc, found);
@@ -249,7 +278,8 @@ std::string getGpuName() {
 	return wideToNarrow(desc.Description);
 }
 
-uint64_t getGpuMemoryBytes() {
+uint64_t getGpuMemoryBytes() 
+{
 	DXGI_ADAPTER_DESC1 desc = {};
 	bool found = false;
 	getGpuAdapter(desc, found);
@@ -259,13 +289,15 @@ uint64_t getGpuMemoryBytes() {
 	return desc.DedicatedVideoMemory;
 }
 
-float getGpuUsage() {
+float getGpuUsage() 
+{
 	static PDH_HQUERY query = nullptr;
 	static PDH_HCOUNTER counter = nullptr;
 	static bool initFailed = false;
 
 	if (!query && !initFailed) {
-		if (PdhOpenQueryA(nullptr, 0, &query) != ERROR_SUCCESS) {
+		if (PdhOpenQueryA(nullptr, 0, &query) != ERROR_SUCCESS) 
+		{
 			query = nullptr;
 			initFailed = true;
 			return 0.0f;
@@ -281,11 +313,13 @@ float getGpuUsage() {
 		}
 	}
 
-	if (!query || !counter) {
+	if (!query || !counter) 
+	{
 		return 0.0f;
 	}
 
-	if (PdhCollectQueryData(query) != ERROR_SUCCESS) {
+	if (PdhCollectQueryData(query) != ERROR_SUCCESS) 
+	{
 		return 0.0f;
 	}
 

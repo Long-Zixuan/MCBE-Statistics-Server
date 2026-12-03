@@ -11,7 +11,8 @@
 #include "MinHook.h"
 #include "api/Logger.h"
 
-void init() {
+void init() 
+{
 	std::filesystem::remove(Global::GetBRDRaomingPath() + "\\logs.txt");
 	Logger::log("FPS %s", BetterRDVersion);
 	brd::Options::init();
@@ -21,7 +22,8 @@ void init() {
 
 	// Wait for the game to load its graphics API (D3D12 for RenderDragon).
 	// The mod can be loaded before the renderer initializes, so we poll.
-	for (int i = 0; i < 120; ++i) {
+	for (int i = 0; i < 120; ++i) 
+	{
 		if (GetModuleHandleA("d3d12.dll") || GetModuleHandleA("d3d11.dll")) {
 			break;
 		}

@@ -26,23 +26,28 @@ std::string optionsFile;
 
 static std::vector<IOption *> options;
 
-bool Options::init() {
+bool Options::init() 
+{
   options.clear();
   options.push_back(&showImGui);
   options.push_back(&fontSize);
   options.push_back(&uiKey);
 
-  if (optionsDir.empty()) {
+  if (optionsDir.empty()) 
+  {
     optionsDir = Global::GetBRDRaomingPath();
     Logger::log("Settings Path: %s", optionsDir.c_str());
-    if (optionsDir.empty()) {
+    if (optionsDir.empty()) 
+    {
       return false;
     }
     optionsFile = optionsDir + "\\BetterRenderDragon.json";
   }
 
-  if (!std::filesystem::exists(optionsDir)) {
-    if (!std::filesystem::create_directories(optionsDir)) {
+  if (!std::filesystem::exists(optionsDir)) 
+  {
+    if (!std::filesystem::create_directories(optionsDir)) 
+    {
       Logger::log("Failed to create options directory: %s", optionsDir.c_str());
       return false;
     }
@@ -55,17 +60,20 @@ bool Options::init() {
 }
 
 bool Options::load() {
-  if (!std::filesystem::exists(optionsFile)) {
+  if (!std::filesystem::exists(optionsFile)) 
+  {
     return save();
   }
-  if (!std::filesystem::is_regular_file(optionsFile)) {
+  if (!std::filesystem::is_regular_file(optionsFile)) 
+  {
     return false;
   }
 
   json data;
   try {
     std::ifstream ifs(optionsFile, std::ifstream::binary);
-    if (!ifs) {
+    if (!ifs) 
+    {
       return save();
     }
     ifs >> data;
@@ -92,25 +100,31 @@ bool Options::save() {
   try {
     std::ofstream ofs(optionsFile,
                       std::ofstream::binary | std::ofstream::trunc);
-    if (!ofs) {
+    if (!ofs) 
+    {
       Logger::log("Failed to open options file for write: %s",
                   optionsFile.c_str());
       return false;
     }
     ofs << std::setw(4) << data << '\n';
-  } catch (...) {
+  } 
+  catch (...) 
+  {
     return false;
   }
   return true;
 }
 
-void Options::record() {
+void Options::record() 
+{
   for (auto opt : options)
     opt->record();
 }
 
-bool Options::isDirty() {
-  for (auto opt : options) {
+bool Options::isDirty() 
+{
+  for (auto opt : options) 
+  {
     if (opt->isChanged())
       return true;
   }
