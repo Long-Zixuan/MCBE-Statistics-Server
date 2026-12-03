@@ -143,7 +143,7 @@ void updateImGui() {
 		}
 
 		ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
-		if (ImGui::Begin("FPS", Options::showImGui.ptr(),
+		if (ImGui::Begin("LoongLy MCBE Statistics Server", Options::showImGui.ptr(),
 						 ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar)) {
 			if (ImGui::BeginMenuBar()) {
 				if (ImGui::BeginMenu("Windows")) {
@@ -185,13 +185,20 @@ void updateImGui() {
 
 		if (showHardwareInfo) {
 			if (ImGui::Begin("Hardware info", &showHardwareInfo)) {
+				ImGui::SeparatorText("CPU Info");
 				ImGui::Text("CPU model: %s", getCpuName().c_str());
 				ImGui::Text("CPU Core: %u", getCpuCoreCount());
+				ImGui::Text("CPU Frequency: %.2f GHz", getCpuFrequencyMHz() / 1000.0f);
+
+				ImGui::SeparatorText("GPU Info");
 				ImGui::Text("GPU: %s", getGpuName().c_str());
 				uint64_t vram = getGpuMemoryBytes();
 				ImGui::Text("VRAM: %.1f GB", (double)vram / (1024.0 * 1024.0 * 1024.0));
+
+				ImGui::SeparatorText("Memory Info");
 				uint64_t totalMem = getTotalMemoryBytes();
-				ImGui::Text("Memory: %.1f GB", (double)totalMem / (1024.0 * 1024.0 * 1024.0));
+				ImGui::Text("Memory Size: %.1f GB", (double)totalMem / (1024.0 * 1024.0 * 1024.0));
+				ImGui::Text("Memory Vendor: %s", getMemoryVendor().c_str());
 			}
 			ImGui::End();
 		}

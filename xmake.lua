@@ -31,5 +31,5 @@ target("FPS")
     if is_plat("windows") then
         add_packages("imgui", "nlohmann_json", "minhook", "libhat", "safetyhook")
         add_cxflags("/utf-8", "/EHa")
-        add_links("ntdll", "windowsapp", "d3d11", "d3d12", "dxgi", "d2d1", "gdi32", "pdh")
+        add_links("ntdll", "windowsapp", "d3d11", "d3d12", "dxgi", "d2d1", "gdi32", "pdh", "ole32", "oleaut32", "wbemuuid")
     end

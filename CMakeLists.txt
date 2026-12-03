@@ -49,4 +49,4 @@ target_include_directories(FPS PRIVATE "${CMAKE_SOURCE_DIR}/src")
 target_include_directories(FPS PRIVATE "${imgui_SOURCE_DIR}")
 target_include_directories(FPS PRIVATE "${imgui_SOURCE_DIR}/backends")
 
-target_link_libraries(FPS PRIVATE minhook libhat nlohmann_json::nlohmann_json d3d11 d3d12 dxgi d2d1 dwrite d3dcompiler kiero safetyhook windowsapp gdi32)
+target_link_libraries(FPS PRIVATE minhook libhat nlohmann_json::nlohmann_json d3d11 d3d12 dxgi d2d1 dwrite d3dcompiler kiero safetyhook windowsapp gdi32 pdh ole32 oleaut32 wbemuuid)

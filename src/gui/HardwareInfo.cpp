@@ -2,11 +2,14 @@
 
 #include <windows.h>
 #include <combaseapi.h>
+#include <comdef.h>
 #include <cstring>
 #include <d3dkmthk.h>
 #include <dxgi1_6.h>
+#include <objbase.h>
 #include <pdh.h>
 #include <pdhmsg.h>
+#include <wbemidl.h>
 #include <winreg.h>
 #include <vector>
 
@@ -108,6 +111,92 @@ std::string getCpuName() {
 		return "Unknown CPU";
 	}
 	return std::string(name);
+}
+
+uint32_t getCpuFrequencyMHz() {
+	static uint32_t cached = 0;
+	static bool done = false;
+	if (done) {
+		return cached;
+	}
+	done = true;
+
+	HKEY key = nullptr;
+	DWORD mhz = 0;
+	DWORD size = sizeof(mhz);
+	if (RegOpenKeyExA(HKEY_LOCAL_MACHINE,
+					  "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", 0,
+					  KEY_READ, &key) == ERROR_SUCCESS) {
+		RegQueryValueExA(key, "~MHz", nullptr, nullptr, (LPBYTE)&mhz, &size);
+		RegCloseKey(key);
+	}
+	cached = mhz;
+	return cached;
+}
+
+std::string getMemoryVendor() {
+	static std::string cached;
+	static bool done = false;
+	if (done) {
+		return cached;
+	}
+	done = true;
+	cached = "Unknown";
+
+	HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+	bool comInitialized = (hr == S_OK || hr == S_FALSE);
+
+	IWbemLocator *locator = nullptr;
+	if (SUCCEEDED(CoCreateInstance(CLSID_WbemLocator, nullptr,
+								   CLSCTX_INPROC_SERVER, IID_IWbemLocator,
+								   (void **)&locator)) &&
+		locator) {
+		IWbemServices *services = nullptr;
+		if (SUCCEEDED(locator->ConnectServer(_bstr_t(L"ROOT\\CIMV2"), nullptr,
+											 nullptr, nullptr, 0, nullptr,
+											 nullptr, &services)) &&
+			services) {
+			CoSetProxyBlanket(services, RPC_C_AUTHN_WINNT, RPC_C_AUTHZ_NONE,
+							  nullptr, RPC_C_AUTHN_LEVEL_CALL,
+							  RPC_C_IMP_LEVEL_IMPERSONATE, nullptr, EOAC_NONE);
+
+			IEnumWbemClassObject *enumerator = nullptr;
+			if (SUCCEEDED(services->ExecQuery(
+					_bstr_t(L"WQL"),
+					_bstr_t(L"SELECT Manufacturer FROM Win32_PhysicalMemory"),
+					WBEM_FLAG_FORWARD_ONLY | WBEM_FLAG_RETURN_IMMEDIATELY,
+					nullptr, &enumerator)) &&
+				enumerator) {
+				IWbemClassObject *object = nullptr;
+				ULONG returned = 0;
+				if (SUCCEEDED(enumerator->Next(WBEM_INFINITE, 1, &object,
+											   &returned)) &&
+					object && returned > 0) {
+					VARIANT vt;
+					VariantInit(&vt);
+					if (SUCCEEDED(object->Get(L"Manufacturer", 0, &vt, nullptr,
+											  nullptr)) &&
+						vt.vt == VT_BSTR && vt.bstrVal) {
+						cached = wideToNarrow(vt.bstrVal);
+					}
+					VariantClear(&vt);
+					object->Release();
+				}
+				enumerator->Release();
+			}
+			services->Release();
+		}
+		locator->Release();
+	}
+
+	if (comInitialized) {
+		CoUninitialize();
+	}
+
+	if (cached.empty()) {
+		cached = "Unknown";
+	}
+	return cached;
 }
 
 // Enumerate DXGI adapters and return the one matching the current adapter LUID
