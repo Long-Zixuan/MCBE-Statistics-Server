@@ -51,3 +51,5 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call,
 	}
 	return TRUE;
 }
+//LoongLy Software  2026/12/04
+//LZX-2026-12-04-001
