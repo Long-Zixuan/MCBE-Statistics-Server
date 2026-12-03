@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     优先使用 xmake；未安装 xmake 时回退到 CMake。
-    构建完成后将 DLL 收集到 dist\ 目录，可选生成 zip，并同步到游戏目录。
+    构建完成后将 DLL 收集到 dist\ 目录，可选生成 zip。
 
 .EXAMPLE
     .\build.ps1              # 自动选择工具，Release 构建并打包到 dist\
@@ -12,8 +12,6 @@
     .\build.ps1 -Tool xmake  # 强制使用 xmake
 .EXAMPLE
     .\build.ps1 -Zip         # 额外生成 zip 压缩包
-.EXAMPLE
-    .\build.ps1 -NoDeploy    # 构建打包但不复制到游戏目录
 #>
 [CmdletBinding()]
 param(
@@ -23,8 +21,7 @@ param(
     [ValidateSet('Release', 'Debug')]
     [string]$Config = 'Release',
 
-    [switch]$Zip,
-    [switch]$NoDeploy
+    [switch]$Zip
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,9 +31,6 @@ Set-Location $Root
 $DllName = 'LoongLyMCBEStatisticsServer.dll'
 $Dist    = Join-Path $Root 'dist'
 $OutDir  = Join-Path $Dist 'LoongLyMCBEStatisticsServer'
-
-# 游戏目录（用于自动部署到 mods + preload；按你的启动器路径修改）
-$GameRoot = 'D:\Software  LZX\MCBE\bedrock_versions\26.50'
 
 function Test-Cmd([string]$Name) {
     return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
@@ -139,26 +133,7 @@ New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 Copy-Item $dll.FullName -Destination (Join-Path $OutDir $DllName)
 Write-Host ("已复制: {0}  ->  {1}" -f $dll.FullName, (Join-Path $OutDir $DllName)) -ForegroundColor Green
 
-# ---------- 4. 自动部署到游戏目录（mods + preload） ----------
-if (-not $NoDeploy -and $GameRoot -and (Test-Path $GameRoot)) {
-    $deployDirs = @(
-        (Join-Path $GameRoot 'config\BedrockBoot2\mods'),
-        (Join-Path $GameRoot 'preload')
-    )
-    foreach ($dir in $deployDirs) {
-        if (Test-Path $dir) {
-            try {
-                Copy-Item (Join-Path $OutDir $DllName) (Join-Path $dir $DllName) -Force -ErrorAction Stop
-                Write-Host "已部署: $dir\$DllName" -ForegroundColor Green
-            }
-            catch {
-                Write-Host "部署失败(游戏可能正在运行): $dir\$DllName" -ForegroundColor Yellow
-            }
-        }
-    }
-}
-
-# ---------- 5. 可选 zip ----------
+# ---------- 4. 可选 zip ----------
 if ($Zip) {
     $version = Get-Version
     $zipPath = Join-Path $Dist "LoongLyMCBEStatisticsServer-$version.zip"
