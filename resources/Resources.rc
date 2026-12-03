@@ -14,12 +14,12 @@ BEGIN
         BLOCK "080404b0"
         BEGIN
             VALUE "CompanyName", "LoongLy SoftWare"
-            VALUE "FileDescription", "FPS"
+            VALUE "FileDescription", "LoongLy MCBE Statistics Server"
             VALUE "FileVersion", "1.0.0"
-            VALUE "InternalName", "FPS.dll"
+            VALUE "InternalName", "LoongLyMCBEStatisticsServer.dll"
             VALUE "LegalCopyright", "©LoongLy SoftWare 2026"
-            VALUE "OriginalFilename", "FPS.dll"
-            VALUE "ProductName", "FPS"
+            VALUE "OriginalFilename", "LoongLyMCBEStatisticsServer.dll"
+            VALUE "ProductName", "LoongLy MCBE Statistics Server"
             VALUE "ProductVersion", "1.0.0"
         END
     END

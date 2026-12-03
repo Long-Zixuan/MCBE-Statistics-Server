@@ -1,20 +1,19 @@
 ﻿<#
 .SYNOPSIS
-    FPS 构建打包脚本（Windows DLL）
+    LoongLy MCBE Statistics Server 构建打包脚本（Windows DLL）
 
 .DESCRIPTION
-    优先使用 xmake（官方/CI 构建方式）；未安装 xmake 时回退到 CMake。
-    构建完成后将 FPS.dll 收集到 dist\ 目录，可选生成 zip。
-    材质文件（src\materials）已作为资源打进 DLL，无需额外附带文件。
+    优先使用 xmake；未安装 xmake 时回退到 CMake。
+    构建完成后将 DLL 收集到 dist\ 目录，可选生成 zip，并同步到游戏目录。
 
 .EXAMPLE
     .\build.ps1              # 自动选择工具，Release 构建并打包到 dist\
 .EXAMPLE
     .\build.ps1 -Tool xmake  # 强制使用 xmake
 .EXAMPLE
-    .\build.ps1 -Tool cmake  # 强制使用 CMake
-.EXAMPLE
     .\build.ps1 -Zip         # 额外生成 zip 压缩包
+.EXAMPLE
+    .\build.ps1 -NoDeploy    # 构建打包但不复制到游戏目录
 #>
 [CmdletBinding()]
 param(
@@ -24,16 +23,20 @@ param(
     [ValidateSet('Release', 'Debug')]
     [string]$Config = 'Release',
 
-    [switch]$Zip
+    [switch]$Zip,
+    [switch]$NoDeploy
 )
 
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
 
-$DllName = 'FPS.dll'
+$DllName = 'LoongLyMCBEStatisticsServer.dll'
 $Dist    = Join-Path $Root 'dist'
-$OutDir  = Join-Path $Dist 'FPS'
+$OutDir  = Join-Path $Dist 'LoongLyMCBEStatisticsServer'
+
+# 游戏目录（用于自动部署到 mods + preload；按你的启动器路径修改）
+$GameRoot = 'D:\Software  LZX\MCBE\bedrock_versions\26.50'
 
 function Test-Cmd([string]$Name) {
     return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
@@ -88,7 +91,7 @@ if ($useTool -eq 'cmake' -and -not (Test-Cmd 'cmake')) {
 }
 
 Write-Host '==================================================' -ForegroundColor Cyan
-Write-Host ' FPS 打包' -ForegroundColor Cyan
+Write-Host ' LoongLy MCBE Statistics Server 打包' -ForegroundColor Cyan
 Write-Host " 工具: $useTool   配置: $Config" -ForegroundColor Cyan
 Write-Host '==================================================' -ForegroundColor Cyan
 
@@ -136,10 +139,29 @@ New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 Copy-Item $dll.FullName -Destination (Join-Path $OutDir $DllName)
 Write-Host ("已复制: {0}  ->  {1}" -f $dll.FullName, (Join-Path $OutDir $DllName)) -ForegroundColor Green
 
-# ---------- 4. 可选 zip ----------
+# ---------- 4. 自动部署到游戏目录（mods + preload） ----------
+if (-not $NoDeploy -and $GameRoot -and (Test-Path $GameRoot)) {
+    $deployDirs = @(
+        (Join-Path $GameRoot 'config\BedrockBoot2\mods'),
+        (Join-Path $GameRoot 'preload')
+    )
+    foreach ($dir in $deployDirs) {
+        if (Test-Path $dir) {
+            try {
+                Copy-Item (Join-Path $OutDir $DllName) (Join-Path $dir $DllName) -Force -ErrorAction Stop
+                Write-Host "已部署: $dir\$DllName" -ForegroundColor Green
+            }
+            catch {
+                Write-Host "部署失败(游戏可能正在运行): $dir\$DllName" -ForegroundColor Yellow
+            }
+        }
+    }
+}
+
+# ---------- 5. 可选 zip ----------
 if ($Zip) {
     $version = Get-Version
-    $zipPath = Join-Path $Dist "FPS-$version.zip"
+    $zipPath = Join-Path $Dist "LoongLyMCBEStatisticsServer-$version.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     Compress-Archive -Path (Join-Path $OutDir '*') -DestinationPath $zipPath
     Write-Host "已打包: $zipPath" -ForegroundColor Green
@@ -147,4 +169,3 @@ if ($Zip) {
 
 Write-Host ''
 Write-Host "完成！产物目录：$OutDir" -ForegroundColor Yellow
-Write-Host '把该 DLL 放入游戏 mods 文件夹，或用 LeviLauncher / MCBE-DLL Injector 注入即可。' -ForegroundColor Yellow

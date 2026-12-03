@@ -15,7 +15,7 @@ add_defines(
     "KIERO_BUILD_EXAMPLES=0"
 )
 
-target("FPS")
+target("LoongLyMCBEStatisticsServer")
     set_kind("shared")
     set_strip("all")
     set_languages("c++20")

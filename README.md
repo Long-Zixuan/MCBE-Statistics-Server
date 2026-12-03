@@ -1,12 +1,12 @@
-# FPS
+# LoongLy MCBE Statistics Server
 
-A minimal Minecraft: Bedrock Edition DLL mod that shows an in-game FPS overlay.
+A minimal Minecraft: Bedrock Edition DLL mod that shows an in-game statistics overlay.
 
 ## Features
 
 - FPS / Frame Time
 - CPU / GPU / Memory usage
-- Hardware info (CPU model, core count, GPU, VRAM)
+- Hardware info (CPU model, core count, frequency, GPU, VRAM, memory size, vendor)
 - Font size adjustment
 - Credits
 
@@ -19,11 +19,11 @@ winget install xmake-io.xmake
 .\build.bat
 ```
 
-The output DLL is `dist\FPS\FPS.dll`.
+The output DLL is `dist\LoongLyMCBEStatisticsServer\LoongLyMCBEStatisticsServer.dll`.
 
 ## Usage
 
-Put `FPS.dll` into your mod loader's `mods` folder (and `preload` if your loader uses it), then launch the game. Press `F6` to toggle the overlay.
+Put `LoongLyMCBEStatisticsServer.dll` into your mod loader's `mods` folder (and `preload` if your loader uses it), then launch the game. Press `F6` to toggle the overlay.
 
 ## Credits
 

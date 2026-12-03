@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.1)
-project(FPS)
+project(LoongLyMCBEStatisticsServer)
 
 set(CMAKE_CXX_STANDARD 23)
 if(MSVC)
@@ -43,10 +43,10 @@ file(GLOB_RECURSE SOURCE_FILES
         src/*.h
         resources/Resources.rc
 )
-add_library(FPS SHARED src/dllmain.cpp ${SOURCE_FILES} ${IMGUI_SOURCE_FILES})
+add_library(LoongLyMCBEStatisticsServer SHARED src/dllmain.cpp ${SOURCE_FILES} ${IMGUI_SOURCE_FILES})
 
-target_include_directories(FPS PRIVATE "${CMAKE_SOURCE_DIR}/src")
-target_include_directories(FPS PRIVATE "${imgui_SOURCE_DIR}")
-target_include_directories(FPS PRIVATE "${imgui_SOURCE_DIR}/backends")
+target_include_directories(LoongLyMCBEStatisticsServer PRIVATE "${CMAKE_SOURCE_DIR}/src")
+target_include_directories(LoongLyMCBEStatisticsServer PRIVATE "${imgui_SOURCE_DIR}")
+target_include_directories(LoongLyMCBEStatisticsServer PRIVATE "${imgui_SOURCE_DIR}/backends")
 
-target_link_libraries(FPS PRIVATE minhook libhat nlohmann_json::nlohmann_json d3d11 d3d12 dxgi d2d1 dwrite d3dcompiler kiero safetyhook windowsapp gdi32 pdh ole32 oleaut32 wbemuuid)
+target_link_libraries(LoongLyMCBEStatisticsServer PRIVATE minhook libhat nlohmann_json::nlohmann_json d3d11 d3d12 dxgi d2d1 dwrite d3dcompiler kiero safetyhook windowsapp gdi32 pdh ole32 oleaut32 wbemuuid)

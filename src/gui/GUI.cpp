@@ -142,7 +142,7 @@ void updateImGui() {
 			io.FontGlobalScale = Options::fontSize.get();
 		}
 
-		ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
+		ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 10, 10), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
 		if (ImGui::Begin("LoongLy MCBE Statistics Server", Options::showImGui.ptr(),
 						 ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar)) {
 			if (ImGui::BeginMenuBar()) {
@@ -184,6 +184,7 @@ void updateImGui() {
 		ImGui::End();
 
 		if (showHardwareInfo) {
+			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 10, 220), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
 			if (ImGui::Begin("Hardware info", &showHardwareInfo)) {
 				ImGui::SeparatorText("CPU Info");
 				ImGui::Text("CPU model: %s", getCpuName().c_str());
@@ -204,6 +205,7 @@ void updateImGui() {
 		}
 
 		if (showCredits) {
+			ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 10, 420), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
 			if (ImGui::Begin("Credits", &showCredits)) {
 				ImGui::Text("© LoongLy SoftWare 2026");
 				ImGui::Text("source: https://github.com/Long-Zixuan/MCBE_FPS");
