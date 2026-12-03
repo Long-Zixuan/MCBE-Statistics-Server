@@ -143,7 +143,7 @@ void updateImGui() {
 		}
 
 		ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x - 10, 10), ImGuiCond_FirstUseEver, ImVec2(1.0f, 0.0f));
-		if (ImGui::Begin("LoongLy MCBE Statistics Server", Options::showImGui.ptr(),
+		if (ImGui::Begin("LMSS", Options::showImGui.ptr(),
 						 ImGuiWindowFlags_MenuBar | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoScrollbar)) {
 			if (ImGui::BeginMenuBar()) {
 				if (ImGui::BeginMenu("Windows")) {
@@ -174,7 +174,7 @@ void updateImGui() {
 				memUsage = getMemoryUsage();
 				updateTimer = 0.5f;
 			}
-
+			ImGui::Text("Version:1.0.0");
 			ImGui::Text("FPS: %.01f", framerate);
 			ImGui::Text("Frame Time: %.01fms", deltaTime * 1000.0f);
 			ImGui::Text("CPU: %.01f%%", cpuUsage);
