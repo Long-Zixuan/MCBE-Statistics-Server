@@ -55,8 +55,9 @@ DeclareHook(captureListeners, void *, void *This) {
           isReadable(element)) {
         float px = 0, py = 0, pz = 0;
         float fx = 0, fy = 0, fz = 0;
+        // Element layout: forward @0x14, up @0x20, position @0x2C, velocity @0x38.
         if (readVec3(element, 0x2C, px, py, pz) &&
-            readVec3(element, 0x38, fx, fy, fz)) {
+            readVec3(element, 0x14, fx, fy, fz)) {
           g_posX.store(px);
           g_posY.store(py);
           g_posZ.store(pz);
@@ -92,7 +93,8 @@ GameDataInfo getGameData() {
   info.posZ = g_posZ.load();
   info.valid = true;
 
-  // Derive yaw/pitch from the look direction.
+  // Derive yaw/pitch from the look direction. Minecraft: yaw 0 = +Z (south),
+  // 90 = -X (west); pitch is positive when looking down.
   const float fx = g_fwdX.load();
   const float fy = g_fwdY.load();
   const float fz = g_fwdZ.load();
@@ -100,11 +102,13 @@ GameDataInfo getGameData() {
   if (horiz > 1e-4f) {
     info.yaw = std::atan2(-fx, fz) * 57.2957795f;
   }
-  info.pitch = std::atan2(fy, horiz) * 57.2957795f;
+  info.pitch = -std::atan2(fy, horiz) * 57.2957795f;
 
-  if (!g_logged) {
-    g_logged = true;
-    Logger::log("GameData: pos=(%.3f,%.3f,%.3f) fwd=(%.3f,%.3f,%.3f) yaw=%.2f pitch=%.2f",
+  static unsigned long long lastLog = 0;
+  const unsigned long long now = GetTickCount64();
+  if (now - lastLog > 2000) {
+    lastLog = now;
+    Logger::log("GameData: pos=(%.3f,%.3f,%.3f) fwd=(%.4f,%.4f,%.4f) yaw=%.2f pitch=%.2f",
                 info.posX, info.posY, info.posZ, fx, fy, fz, info.yaw,
                 info.pitch);
   }
