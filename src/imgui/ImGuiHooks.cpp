@@ -82,7 +82,6 @@ void renderImGui(IDXGISwapChain3 *pSwapChain) {
                 d3d12Device = queueDevice;
             }
 
-            Logger::log("D3D11On12CreateDevice: device=%p queue=%p", d3d12Device.get(), commandQueue);
 
             HRESULT hr = D3D11On12CreateDevice(d3d12Device.get(), deviceFlags, nullptr, 0,
                                                reinterpret_cast<IUnknown *const *>(&commandQueue), 1, 0,
@@ -208,7 +207,6 @@ void executeCommandListsHook(ID3D12CommandQueue *queue, UINT NumCommandLists,
 
     if (!g_d3d12CommandQueue && queue) {
         D3D12_COMMAND_QUEUE_DESC desc = queue->GetDesc();
-        Logger::log("ExecuteCommandLists queue=%p type=%d", queue, static_cast<int>(desc.Type));
         // D3D11On12CreateDevice only accepts a DIRECT queue.
         if (desc.Type == D3D12_COMMAND_LIST_TYPE_DIRECT) {
             g_d3d12CommandQueue.copy_from(queue);

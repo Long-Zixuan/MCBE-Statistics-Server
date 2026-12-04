@@ -36,10 +36,10 @@ ret _Hook_##name::_hook(__VA_ARGS__)
 inline std::vector<uintptr_t> installedHooks;
 
 inline void HookFunction(void* oldFunc, void** outOldFunc, void* newFunc) {
-    MH_STATUS createStatus = MH_CreateHook(oldFunc, newFunc, outOldFunc);
-    MH_STATUS enableStatus = MH_EnableHook(oldFunc);
-    Logger::log("HookFunction %p: create=%d enable=%d", oldFunc,
-                static_cast<int>(createStatus), static_cast<int>(enableStatus));
+    if (MH_CreateHook(oldFunc, newFunc, outOldFunc) != MH_OK) {
+        return;
+    }
+    MH_EnableHook(oldFunc);
     installedHooks.emplace_back(reinterpret_cast<uintptr_t>(oldFunc));
 }
 
