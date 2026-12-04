@@ -1,3 +1,3 @@
 #pragma once
 
-#define BetterRDVersion "v1.0.0"
+#define BetterRDVersion "v2.0.0"

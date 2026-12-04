@@ -67,13 +67,22 @@ void renderImGui(IDXGISwapChain3 *pSwapChain) {
             LUID luid = d3d12Device->GetAdapterLuid();
             setCurrentAdapterLuid(luid);
 
-            UINT deviceFlags = D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_SINGLETHREADED;
+            UINT deviceFlags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 
             auto commandQueue = g_d3d12CommandQueue.get();
 
             if (!commandQueue) {
                 return;
             }
+
+            // The swap chain device and the captured command queue must belong
+            // to the same D3D12 device, otherwise D3D11On12CreateDevice fails.
+            winrt::com_ptr<ID3D12Device> queueDevice{};
+            if (SUCCEEDED(commandQueue->GetDevice(IID_PPV_ARGS(queueDevice.put())))) {
+                d3d12Device = queueDevice;
+            }
+
+            Logger::log("D3D11On12CreateDevice: device=%p queue=%p", d3d12Device.get(), commandQueue);
 
             HRESULT hr = D3D11On12CreateDevice(d3d12Device.get(), deviceFlags, nullptr, 0,
                                                reinterpret_cast<IUnknown *const *>(&commandQueue), 1, 0,
@@ -197,9 +206,14 @@ safetyhook::InlineHook executeCommandListsHookImpl{};
 void executeCommandListsHook(ID3D12CommandQueue *queue, UINT NumCommandLists,
                              ID3D12CommandList *const *ppCommandLists) {
 
-    if (!g_d3d12CommandQueue) {
-        g_d3d12CommandQueue.copy_from(queue);
-        Logger::log("Got Command Queue");
+    if (!g_d3d12CommandQueue && queue) {
+        D3D12_COMMAND_QUEUE_DESC desc = queue->GetDesc();
+        Logger::log("ExecuteCommandLists queue=%p type=%d", queue, static_cast<int>(desc.Type));
+        // D3D11On12CreateDevice only accepts a DIRECT queue.
+        if (desc.Type == D3D12_COMMAND_LIST_TYPE_DIRECT) {
+            g_d3d12CommandQueue.copy_from(queue);
+            Logger::log("Got Command Queue (DIRECT)");
+        }
     }
 
     return executeCommandListsHookImpl.call<void>(queue, NumCommandLists, ppCommandLists);

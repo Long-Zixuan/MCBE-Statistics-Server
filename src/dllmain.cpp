@@ -9,6 +9,7 @@
 #include "Global.h"
 #include "Version.h"
 #include "MinHook.h"
+#include "gui/GameData.h"
 #include "api/Logger.h"
 
 void init() 
@@ -19,6 +20,7 @@ void init()
 	brd::Options::load();
 
 	MH_Initialize();
+	initGameHooks();
 
 	// Wait for the game to load its graphics API (D3D12 for RenderDragon).
 	// The mod can be loaded before the renderer initializes, so we poll.

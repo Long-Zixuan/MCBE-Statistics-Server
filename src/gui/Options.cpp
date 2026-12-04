@@ -18,7 +18,8 @@ namespace brd {
 namespace Options {
 Option<bool> showImGui = true;
 Option<float> fontSize = 1.0f;
-Option<int> uiKey = ImGuiKey_F6;
+Option<int> uiKey = ImGuiKey_F3;
+Option<bool> showGameData = false;
 
 std::string optionsDir;
 std::string optionsFile;
@@ -32,6 +33,7 @@ bool Options::init()
   options.push_back(&showImGui);
   options.push_back(&fontSize);
   options.push_back(&uiKey);
+  options.push_back(&showGameData);
 
   if (optionsDir.empty()) 
   {
@@ -41,7 +43,7 @@ bool Options::init()
     {
       return false;
     }
-    optionsFile = optionsDir + "\\BetterRenderDragon.json";
+    optionsFile = optionsDir + "\\LMSS.json";
   }
 
   if (!std::filesystem::exists(optionsDir)) 
@@ -83,10 +85,17 @@ bool Options::load() {
 
   if (data.contains("showImGui"))
     showImGui = data["showImGui"];
-  if (data.contains("uiKey"))
-    uiKey = data["uiKey"];
+  if (data.contains("uiKey")) {
+    int key = data["uiKey"];
+    // Migrate the legacy F6 default to the new F3 default.
+    if (key == ImGuiKey_F6)
+      key = ImGuiKey_F3;
+    uiKey = key;
+  }
   if (data.contains("fontSize"))
     fontSize = data["fontSize"];
+  if (data.contains("showGameData"))
+    showGameData = data["showGameData"];
 
   return true;
 }
@@ -96,6 +105,7 @@ bool Options::save() {
   data["showImGui"] = showImGui.get();
   data["uiKey"] = uiKey.get();
   data["fontSize"] = fontSize.get();
+  data["showGameData"] = showGameData.get();
 
   try {
     std::ofstream ofs(optionsFile,

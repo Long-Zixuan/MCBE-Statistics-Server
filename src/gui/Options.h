@@ -36,6 +36,7 @@ namespace Options {
   extern Option<bool> showImGui;
   extern Option<float> fontSize;
   extern Option<int> uiKey;
+  extern Option<bool> showGameData;
 
   extern std::string optionsDir;
   extern std::string optionsFile;

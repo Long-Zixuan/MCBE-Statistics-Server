@@ -5,6 +5,7 @@
 #include "imgui_internal.h"
 
 #include "HardwareInfo.h"
+#include "GameData.h"
 #include "Options.h"
 using namespace brd;
 
@@ -159,6 +160,11 @@ void updateImGui()
 					ImGui::SliderFloat("Font size", &Options::fontSize.get(), 0.5f, 4.0f, "%.2f");
 					ImGui::EndMenu();
 				}
+				if (ImGui::BeginMenu("Settings")) 
+				{
+					ImGui::Checkbox("Show Game Data", Options::showGameData.ptr());
+					ImGui::EndMenu();
+				}
 				if (ImGui::MenuItem("Hardware info")) 
 				{
 					showHardwareInfo = true;
@@ -191,6 +197,23 @@ void updateImGui()
 			ImGui::Text("CPU: %.01f%%", cpuUsage);
 			ImGui::Text("GPU: %.01f%%", gpuUsage);
 			ImGui::Text("Memory: %.01f%%", memUsage);
+			if (Options::showGameData) 
+			{
+				GameDataInfo gd = getGameData();
+				if (gd.valid) 
+				{
+					ImGui::Text("Pos: %.2f, %.2f, %.2f", gd.posX, gd.posY, gd.posZ);
+					ImGui::Text("Yaw: %.2f  Pitch: %.2f", gd.yaw, gd.pitch);
+					if (gd.hasBlock)
+						ImGui::Text("Block: %d, %d, %d", gd.blockX, gd.blockY, gd.blockZ);
+					else
+						ImGui::Text("Block: N/A");
+				} 
+				else 
+				{
+					ImGui::Text("Game Data: N/A");
+				}
+			}
 		}
 		ImGui::End();
 
@@ -222,7 +245,7 @@ void updateImGui()
 			if (ImGui::Begin("Credits", &showCredits)) 
 			{
 				ImGui::Text("LoongLy MCBE Statistics Server(LMSS)");
-				ImGui::Text("Version: 1.0.0");
+				ImGui::Text("Version: 2.0.0");
 				ImGui::Text("© LoongLy SoftWare 2026");
 				ImGui::Text("source: https://github.com/Long-Zixuan/MCBE_FPS");
 			}
