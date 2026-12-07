@@ -1,3 +1,4 @@
+![LS](https://cdn.modrinth.com/data/5vV6tCDu/images/0ab34a46d9814be15d35213f5963814f865ed50d.png)
 # LoongLy MCBE Statistics Server
 
 A minimal Minecraft: Bedrock Edition DLL mod that shows an in-game statistics overlay.
@@ -25,6 +26,3 @@ The output DLL is `dist\LoongLyMCBEStatisticsServer\LoongLyMCBEStatisticsServer.
 
 Put `LoongLyMCBEStatisticsServer.dll` into your mod loader's `mods` folder (and `preload` if your loader uses it), then launch the game. Press `F6` to toggle the overlay.
 
-## Credits
-
-© LoongLy SoftWare 2026
