@@ -111,6 +111,7 @@ GameDataInfo getGameData() {
   static LARGE_INTEGER prevTime{};
   static float prevSpeed = 0.0f;
   static float prevSpeedX = 0.0f, prevSpeedY = 0.0f, prevSpeedZ = 0.0f;
+  static float prevSpeedH = 0.0f;
   static float prevX = 0.0f, prevY = 0.0f, prevZ = 0.0f;
   static bool havePrev = false;
 
@@ -135,11 +136,13 @@ GameDataInfo getGameData() {
       info.speedY = dy * invDt;
       info.speedZ = dz * invDt;
       info.speed = std::sqrt(dx * dx + dy * dy + dz * dz) * invDt;
+      info.speedH = std::sqrt(dx * dx + dz * dz) * invDt; //Horizontal speed
       dt = 0.0;
       prevSpeed = info.speed;
       prevSpeedX = info.speedX;
       prevSpeedY = info.speedY;
       prevSpeedZ = info.speedZ;
+      prevSpeedH = info.speedH;
       prevX = info.posX;
       prevY = info.posY;
       prevZ = info.posZ;
@@ -150,6 +153,7 @@ GameDataInfo getGameData() {
       info.speedX = prevSpeedX;
       info.speedY = prevSpeedY;
       info.speedZ = prevSpeedZ;
+      info.speedH = prevSpeedH;
     }
   }
   if(prevX == 0.0f && prevY == 0.0f && prevZ == 0.0f)

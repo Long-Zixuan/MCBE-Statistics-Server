@@ -205,6 +205,7 @@ void updateImGui()
 					ImGui::Text("Pos: %.2f, %.2f, %.2f", gd.posX, gd.posY, gd.posZ);
 					ImGui::Text("Yaw: %.2f  Pitch: %.2f", gd.yaw, gd.pitch);
 					ImGui::Text("Speed: %.2f m/s", gd.speed);
+					ImGui::Text("Speed Horizon: %.2f m/s", gd.speedH);
 					ImGui::Text("Speed XYZ: %.2f, %.2f, %.2f", gd.speedX, gd.speedY, gd.speedZ);
 					if (gd.hasBlock)
 						ImGui::Text("Block: %d, %d, %d", gd.blockX, gd.blockY, gd.blockZ);

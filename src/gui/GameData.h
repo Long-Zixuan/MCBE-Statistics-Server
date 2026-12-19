@@ -11,6 +11,7 @@ struct GameDataInfo {
     float speedX = 0.0f; // per-axis velocity (blocks per second)
     float speedY = 0.0f;
     float speedZ = 0.0f;
+    float speedH = 0.0f; // horizontal speed (blocks per second)
     bool hasBlock = false;
     int blockX = 0;
     int blockY = 0;
