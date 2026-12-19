@@ -196,7 +196,7 @@ void updateImGui()
 			ImGui::Text("Frame Time: %.01fms", deltaTime * 1000.0f);
 			ImGui::Text("CPU: %.01f%%", cpuUsage);
 			ImGui::Text("GPU: %.01f%%", gpuUsage);
-			ImGui::Text("Memory: %.01f%%", memUsage);
+			ImGui::Text("RAM: %.01f%%", memUsage);
 			if (Options::showGameData) 
 			{
 				GameDataInfo gd = getGameData();
@@ -208,8 +208,9 @@ void updateImGui()
 					ImGui::Text("Speed XYZ: %.2f, %.2f, %.2f", gd.speedX, gd.speedY, gd.speedZ);
 					if (gd.hasBlock)
 						ImGui::Text("Block: %d, %d, %d", gd.blockX, gd.blockY, gd.blockZ);
-					else
-						ImGui::Text("Block: N/A");
+					else{}
+						//do nothing
+						//ImGui::Text("Block: N/A");
 				} 
 				else 
 				{
@@ -247,7 +248,7 @@ void updateImGui()
 			if (ImGui::Begin("Credits", &showCredits)) 
 			{
 				ImGui::Text("LoongLy MCBE Statistics Server(LMSS)");
-				ImGui::Text("Version: 2.0.0");
+				ImGui::Text("Version: 3.0.0");
 				ImGui::Text("© LoongLy SoftWare 2026");
 				ImGui::Text("source: https://github.com/Long-Zixuan/MCBE_FPS");
 			}
