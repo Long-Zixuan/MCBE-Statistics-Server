@@ -24,5 +24,5 @@ The output DLL is `dist\LoongLyMCBEStatisticsServer\LoongLyMCBEStatisticsServer.
 
 ## Usage
 
-Put `LoongLyMCBEStatisticsServer.dll` into your mod loader's `mods` folder (and `preload` if your loader uses it), then launch the game. Press `F6` to toggle the overlay.
+Put `LMSS.dll` into your mod loader's `mods` folder (and `preload` if your loader uses it), then launch the game. Press `F6` to toggle the overlay.
 
