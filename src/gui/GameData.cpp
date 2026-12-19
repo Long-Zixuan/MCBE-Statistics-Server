@@ -109,6 +109,8 @@ GameDataInfo getGameData() {
   // Speed from the position offset between samples, divided by elapsed time.
   static LARGE_INTEGER freq{};
   static LARGE_INTEGER prevTime{};
+  static float prevSpeed = 0.0f;
+  static float prevSpeedX = 0.0f, prevSpeedY = 0.0f, prevSpeedZ = 0.0f;
   static float prevX = 0.0f, prevY = 0.0f, prevZ = 0.0f;
   static bool havePrev = false;
 
@@ -119,10 +121,11 @@ GameDataInfo getGameData() {
   }
 
   if (havePrev && freq.QuadPart > 0) {
-    const double dt =
+    static double dt;
+    dt +=
         static_cast<double>(now.QuadPart - prevTime.QuadPart) /
         static_cast<double>(freq.QuadPart);
-    if (dt > 0.0 && info.valid) //Only calculate speed if we show Game Data
+    if (dt > 0.2 && info.valid) //Only calculate speed per 0.2s(if we show Game Data)
     {
       const float invDt = 1.0f / static_cast<float>(dt);
       const float dx = info.posX - prevX;
@@ -132,12 +135,30 @@ GameDataInfo getGameData() {
       info.speedY = dy * invDt;
       info.speedZ = dz * invDt;
       info.speed = std::sqrt(dx * dx + dy * dy + dz * dz) * invDt;
+      dt = 0.0;
+      prevSpeed = info.speed;
+      prevSpeedX = info.speedX;
+      prevSpeedY = info.speedY;
+      prevSpeedZ = info.speedZ;
+      prevX = info.posX;
+      prevY = info.posY;
+      prevZ = info.posZ;
+    }
+    else
+    {
+      info.speed = prevSpeed;
+      info.speedX = prevSpeedX;
+      info.speedY = prevSpeedY;
+      info.speedZ = prevSpeedZ;
     }
   }
+  if(prevX == 0.0f && prevY == 0.0f && prevZ == 0.0f)
+  {
+    prevX = info.posX;
+    prevY = info.posY;
+    prevZ = info.posZ;
+  }
 
-  prevX = info.posX;
-  prevY = info.posY;
-  prevZ = info.posZ;
   prevTime = now;
   havePrev = true;
 
