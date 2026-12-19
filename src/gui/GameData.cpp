@@ -122,7 +122,8 @@ GameDataInfo getGameData() {
     const double dt =
         static_cast<double>(now.QuadPart - prevTime.QuadPart) /
         static_cast<double>(freq.QuadPart);
-    if (dt > 0.0) {
+    if (dt > 0.0 && info.valid) //Only calculate speed if we show Game Data
+    {
       const float invDt = 1.0f / static_cast<float>(dt);
       const float dx = info.posX - prevX;
       const float dy = info.posY - prevY;
