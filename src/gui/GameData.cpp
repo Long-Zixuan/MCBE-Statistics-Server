@@ -105,5 +105,40 @@ GameDataInfo getGameData() {
     info.yaw = std::atan2(-fx, fz) * 57.2957795f;
   }
   info.pitch = -std::atan2(fy, horiz) * 57.2957795f;
+
+  // Speed from the position offset between samples, divided by elapsed time.
+  static LARGE_INTEGER freq{};
+  static LARGE_INTEGER prevTime{};
+  static float prevX = 0.0f, prevY = 0.0f, prevZ = 0.0f;
+  static bool havePrev = false;
+
+  LARGE_INTEGER now{};
+  QueryPerformanceCounter(&now);
+  if (freq.QuadPart == 0) {
+    QueryPerformanceFrequency(&freq);
+  }
+
+  if (havePrev && freq.QuadPart > 0) {
+    const double dt =
+        static_cast<double>(now.QuadPart - prevTime.QuadPart) /
+        static_cast<double>(freq.QuadPart);
+    if (dt > 0.0) {
+      const float invDt = 1.0f / static_cast<float>(dt);
+      const float dx = info.posX - prevX;
+      const float dy = info.posY - prevY;
+      const float dz = info.posZ - prevZ;
+      info.speedX = dx * invDt;
+      info.speedY = dy * invDt;
+      info.speedZ = dz * invDt;
+      info.speed = std::sqrt(dx * dx + dy * dy + dz * dz) * invDt;
+    }
+  }
+
+  prevX = info.posX;
+  prevY = info.posY;
+  prevZ = info.posZ;
+  prevTime = now;
+  havePrev = true;
+
   return info;
 }

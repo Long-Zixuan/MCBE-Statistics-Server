@@ -7,6 +7,10 @@ struct GameDataInfo {
     float posZ = 0.0f;
     float yaw = 0.0f;
     float pitch = 0.0f;
+    float speed = 0.0f;  // total blocks per second
+    float speedX = 0.0f; // per-axis velocity (blocks per second)
+    float speedY = 0.0f;
+    float speedZ = 0.0f;
     bool hasBlock = false;
     int blockX = 0;
     int blockY = 0;
