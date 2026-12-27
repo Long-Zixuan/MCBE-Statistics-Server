@@ -18,7 +18,7 @@ struct GameDataInfo {
     int blockZ = 0;
 };
 
-// Game-state capture (position / rotation / speed / pointed block) is not
-// ported yet. The stub always returns valid=false, so the old UI shows
-// "Game Data: N/A" when "Show Game Data" is enabled.
+// Reads the local player's position / rotation / pointed block through the
+// LeviLamina client APIs. Returns valid=false when the player is not in a
+// world (the overlay then shows "Game Data: N/A").
 GameDataInfo getGameData();

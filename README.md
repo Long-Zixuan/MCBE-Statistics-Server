@@ -1,6 +1,6 @@
 # LMSS — LeviLamina 客户端移植版
 
-这是 [LoongLy MCBE Statistics Server](../README.md) 的 **LeviLamina 客户端模组** 移植版：
+这是 [LoongLy MCBE Statistics Server](https://github.com/Long-Zixuan/MCBE-Statistics-Server/blob/Windows/README.md) 的 **LeviLamina 客户端模组** 移植版：
 原来的游戏内统计悬浮窗（FPS / 帧时间 / CPU / GPU / 内存、硬件信息、字号设置、Credits）
 都保留，界面代码、主题、Inter 字体和配置格式沿用原版。
 
@@ -14,7 +14,7 @@
 | 配置 | `%APPDATA%\BetterRenderDragon\LMSS.json` | `mods/lmss/config/LMSS.json` |
 | 日志 | `%APPDATA%\BetterRenderDragon\logs.txt` | `mods/lmss/data/logs.txt`，同时写入 LeviLamina 日志 |
 | 输入拦截 | 字节特征码 Hook 游戏鼠标处理函数 | LeviLamina `MouseInputEvent`（ImGui 捕获鼠标时取消事件） |
-| GameData（坐标/朝向/速度/指向方块） | 特征码 Hook FMOD 监听器 | **暂未移植**：勾选 “Show Game Data” 时显示 `Game Data: N/A` |
+| GameData（坐标/朝向/速度/指向方块） | 特征码 Hook FMOD 监听器 | 用 LeviLamina API 读取 `ClientInstance` / `LocalPlayer` / `HitResult`，速度由坐标差计算 |
 
 依赖只需要 LeviLamina 26.60.x 客户端；不再需要 MinHook、libhat、safetyhook、kiero 这些包。
 
@@ -24,12 +24,9 @@
 LLVM（`clang-cl`）、网络（首次拉取 xmake 包）。
 
 ```powershell
-cd Levi
 xmake f -P . -c -y -p windows -a x64 -m release --target_type=client
 xmake -P .
 ```
-
-> 必须带 `-P .`：上级目录也是一个 xmake 工程，否则 xmake 会配置到旧工程上。
 
 构建产物在 `bin\lmss\`：`lmss.dll`、`lmss.pdb` 和模组打包器生成的 `manifest.json`。
 
@@ -63,7 +60,7 @@ xmake -P .
 
 - `F3`（可在 `LMSS.json` 的 `uiKey` 中改成其他 ImGuiKey 值）显示/隐藏整个悬浮窗
 - 菜单 `Windows → Font size` 调整字号（0.5–4.0）
-- 菜单 `Settings → Show Game Data` 打开后显示 `Game Data: N/A`（GameData 暂未移植）
+- 菜单 `Settings → Show Game Data` 打开后显示坐标、Yaw/Pitch、速度与指向方块
 - `Hardware info` 打开 CPU / GPU / 内存信息窗口
 - `Credits` 打开版本信息
 
@@ -78,7 +75,7 @@ xmake -P .
 ## 源码结构
 
 ```
-Levi/
+.
 ├── xmake.lua                  xmake 工程（levilamina / imgui / nlohmann_json）
 ├── manifest.json              LeviLamina 模组清单（占位符由 modpacker 填充）
 ├── resources.rc               内嵌 Inter 字体（资源 101/TTF）+ 版本信息
@@ -95,7 +92,7 @@ Levi/
         ├── GUI.{h,cpp}        原版 ImGui 界面（主题、主窗口、菜单、Credits）
         ├── HardwareInfo.{h,cpp} 原版硬件/占用率采集（DXGI、PDH、WMI、注册表）
         ├── Options.{h,cpp}    原版配置读写（JSON）
-        └── GameData.{h,cpp}   占位实现，恒返回 invalid → 界面显示 N/A
+        └── GameData.{h,cpp}   通过 LeviLamina API 读取坐标、朝向与指向方块；速度由坐标差计算
 ```
 
 ## 说明与限制
@@ -105,7 +102,8 @@ Levi/
 - 已在 LeviLamina 26.60.13 客户端 + Minecraft 基岩版 1.26.60.05（Windows x64）上实测；
   若进游戏后悬浮窗没有出现，先看 `mods\lmss\data\logs.txt`：其中会记录窗口查找、
   各个 Hook 和 D3D11On12 设备初始化的结果。
-- GameData 的位置/朝向/速度/指向方块功能尚未移植，界面按需求显示 `N/A`。
+- GameData 现在通过 LeviLamina 的客户端 API 实现：位置/朝向来自 `LocalPlayer`，
+  指向方块来自 `ClientInstance::getLatestHitResult()`；不在世界中时仍显示 `Game Data: N/A`。
 - 启用/禁用模组按 LeviLamina 正常生命周期实现；不建议在游戏运行中强制卸载 DLL。
 - 渲染器初始化在 LeviLamina 的 `AfterUIRenderEvent`（游戏自己的线程）中完成，不创建
   额外后台线程；禁用模组时会移除事件监听、鼠标监听和全部 DXGI Hook，游戏可正常退出。
