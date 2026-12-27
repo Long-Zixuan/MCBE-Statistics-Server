@@ -1,0 +1,54 @@
+# ============================================================
+#  LMSS (LeviLamina client port) — ignored local/build files
+# ============================================================
+
+# xmake / LeviBuildScript outputs
+/bin/
+/build/
+/dist/
+/.xmake/
+xmake.lua.bak
+
+# MSVC / clang-cl compiler outputs
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+*.idb
+*.pch
+*.ipdb
+*.iobj
+*.res
+*.rc.obj
+
+# Crash dumps and logs
+*.dmp
+*.log
+logs.txt
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+.idea/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# CMake (if used locally)
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+cmake-build-*/
+
+# OS / editor junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.tmp
