@@ -230,6 +230,7 @@ void initDeviceIfNeeded(IDXGISwapChain3* pSwapChain) {
 
     winrt::com_ptr<ID3D12Device> d3d12Device{};
     if (SUCCEEDED(pSwapChain->GetDevice(IID_PPV_ARGS(d3d12Device.put())))) {
+        setGraphicsApi(GraphicsApi::D3D12);
         LUID const luid = d3d12Device->GetAdapterLuid();
         setCurrentAdapterLuid(luid);
 
@@ -268,6 +269,7 @@ void initDeviceIfNeeded(IDXGISwapChain3* pSwapChain) {
         g_d3d11on12Device = g_d3d11Device.as<ID3D11On12Device>();
         Logger::log("Initialized d3d11on12");
     } else if (SUCCEEDED(pSwapChain->GetDevice(IID_PPV_ARGS(g_d3d11Device.put())))) {
+        setGraphicsApi(GraphicsApi::D3D11);
         g_d3d11Device->GetImmediateContext(g_d3d11DeviceContext.put());
 
         IDXGIDevice* dxgiDevice = nullptr;
@@ -285,6 +287,7 @@ void initDeviceIfNeeded(IDXGISwapChain3* pSwapChain) {
         Logger::log("Present: D3D11 device acquired");
     } else {
         Logger::log("Present: GetDevice failed (neither D3D12 nor D3D11)");
+        setGraphicsApi(GraphicsApi::Unknown);
         return;
     }
 
