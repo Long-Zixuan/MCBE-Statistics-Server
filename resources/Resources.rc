@@ -1,8 +1,8 @@
 101 TTF "Inter_24pt-Regular.ttf"
 
 1 VERSIONINFO
-FILEVERSION 3,0,0,0
-PRODUCTVERSION 3,0,0,0
+FILEVERSION 3,0,1,0
+PRODUCTVERSION 3,0,1,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -15,7 +15,7 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "LoongLy SoftWare"
             VALUE "FileDescription", "Statistics Server For Minecraft BE"
-            VALUE "FileVersion", "2.0.0"
+            VALUE "FileVersion", "3.0.1"
             VALUE "InternalName", "LoongLyMCBEStatisticsServer.dll"
             VALUE "LegalCopyright", "Copyright(C) LoongLy SoftWare 2026"
             VALUE "OriginalFilename", "LoongLyMCBEStatisticsServer.dll"
