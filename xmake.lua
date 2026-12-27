@@ -25,9 +25,9 @@ if not has_config("vs_runtime") then
 end
 
 target("lmss")
-    set_version("3.1.0")
+    set_version("3.1.1")
     add_rules("@levibuildscript/linkrule")
-    add_rules("@levibuildscript/modpacker", {modVersion = "3.1.0"})
+    add_rules("@levibuildscript/modpacker", {modVersion = "3.1.1"})
 
     add_packages("levilamina", "nlohmann_json", "imgui")
     set_kind("shared")

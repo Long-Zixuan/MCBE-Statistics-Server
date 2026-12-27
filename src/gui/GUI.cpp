@@ -255,7 +255,7 @@ void updateImGui()
 			if (ImGui::Begin("Credits", &showCredits)) 
 			{
 				ImGui::Text("LoongLy MCBE Statistics Server(LMSS)");
-				ImGui::Text("Version: 3.1.0 (LeviLamina)");
+				ImGui::Text("Version: 3.1.1 (LeviLamina)");
 				ImGui::Text("© LoongLy SoftWare 2026");
 				ImGui::Text("source: https://github.com/Long-Zixuan/MCBE_FPS");
 			}
