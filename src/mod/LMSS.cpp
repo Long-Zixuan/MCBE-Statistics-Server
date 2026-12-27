@@ -9,42 +9,24 @@
 
 #include "ll/api/event/EventBus.h"
 #include "ll/api/event/input/MouseInputEvent.h"
+#include "ll/api/event/render/UIRenderEvent.h"
 #include "ll/api/mod/RegisterHelper.h"
 
 #include <imgui.h>
-#include <windows.h>
 
 #include <atomic>
 #include <chrono>
 #include <filesystem>
 #include <string>
-#include <thread>
 
 namespace lmss {
 
 namespace {
 
-std::thread g_initThread;
-std::atomic<bool> g_running{false};
+std::atomic<bool> g_acceptRenderEvents{false};
+std::atomic<bool> g_hooksReady{false};
 ll::event::ListenerPtr g_mouseListener;
-
-// The overlay uses the original present-hook renderer. LeviLamina can enable a
-// mod before the game has created its window / graphics device, so wait in the
-// background (like the original DLL's init thread did) and install the hooks
-// once both exist.
-void graphicsInitThread() {
-    for (int i = 0; i < 240 && g_running.load(); ++i) {
-        bool const graphicsLoaded = GetModuleHandleA("d3d12.dll") || GetModuleHandleA("d3d11.dll");
-        if (graphicsLoaded && initImGuiHooks()) {
-            Logger::log("Overlay renderer installed");
-            return;
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(250));
-    }
-    if (g_running.load()) {
-        Logger::log("Overlay renderer was not installed (game window or graphics API not ready)");
-    }
-}
+ll::event::ListenerPtr g_renderListener;
 
 } // namespace
 
@@ -82,11 +64,34 @@ bool LMSS::enable() {
         logger.info("{}", message);
     });
 
-    g_running.store(true);
+    g_acceptRenderEvents.store(true, std::memory_order_release);
 
-    if (!g_initThread.joinable()) {
-        g_initThread = std::thread(graphicsInitThread);
-    }
+    // The overlay uses the original present-hook renderer, but unlike the old
+    // injected DLL it does NOT spawn a waiting thread. Instead, initialize on
+    // the first UI render event: by then the window and graphics device exist,
+    // and everything happens on the game's own thread. That also means there is
+    // no LMSS thread left behind to keep the game alive after it exits.
+    g_renderListener = ll::event::EventBus::getInstance().emplaceListener<ll::event::AfterUIRenderEvent>(
+        [](ll::event::AfterUIRenderEvent&) {
+            if (!g_acceptRenderEvents.load(std::memory_order_acquire) || g_hooksReady.load(std::memory_order_acquire)) {
+                return;
+            }
+
+            // If the first attempt fails (e.g. the window is not ready yet),
+            // retry at a modest rate instead of burning frames.
+            static auto lastAttempt = std::chrono::steady_clock::time_point{};
+            auto const now        = std::chrono::steady_clock::now();
+            if (now - lastAttempt < std::chrono::milliseconds(250)) {
+                return;
+            }
+            lastAttempt = now;
+
+            if (initImGuiHooks()) {
+                g_hooksReady.store(true, std::memory_order_release);
+                Logger::log("Overlay renderer installed");
+            }
+        }
+    );
 
     // While ImGui wants the mouse, keep the click/wheel away from the game.
     // This replaces the old byte-signature hook on the game's mouse handler.
@@ -103,17 +108,21 @@ bool LMSS::enable() {
 }
 
 bool LMSS::disable() {
-    g_running.store(false);
-    if (g_initThread.joinable()) {
-        g_initThread.join();
+    g_acceptRenderEvents.store(false, std::memory_order_release);
+
+    auto& bus = ll::event::EventBus::getInstance();
+    if (g_renderListener) {
+        bus.removeListener<ll::event::AfterUIRenderEvent>(g_renderListener);
+        g_renderListener = nullptr;
     }
 
     if (g_mouseListener) {
-        ll::event::EventBus::getInstance().removeListener<ll::event::input::MouseInputEvent>(g_mouseListener);
+        bus.removeListener<ll::event::input::MouseInputEvent>(g_mouseListener);
         g_mouseListener = nullptr;
     }
 
     shutdownImGuiHooks();
+    g_hooksReady.store(false, std::memory_order_release);
 
     brd::Options::save();
 

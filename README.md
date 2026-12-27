@@ -86,7 +86,8 @@ Levi/
 ├── pack.ps1                   构建 + 打包脚本
 └── src/
     ├── Global.h / Version.h
-    ├── mod/LMSS.{h,cpp}       LeviLamina 模组入口、线程、生命周期、鼠标输入事件
+    ├── mod/LMSS.{h,cpp}       LeviLamina 模组入口、生命周期、鼠标输入事件；
+    │                          在 AfterUIRenderEvent 中初始化渲染（不创建后台线程）
     ├── api/Logger.{h,cpp}     日志（转发到 LeviLamina logger + 本地 logs.txt）
     ├── imgui/ImGuiHooks.{h,cpp}  DXGI Present/Present1/ResizeBuffers(1) 与
     │                             D3D12 ExecuteCommandLists Hook，ImGui 渲染
@@ -101,12 +102,13 @@ Levi/
 
 - 仅支持 **Windows x64 客户端**（LeviLamina Client）；本模组会 Hook 游戏渲染线程的
   DXGI SwapChain，专用服务器（BDS）没有意义。
-- 当前构建环境里没有匹配 26.60.x 的 Bedrock 游戏实例，所以只做了**编译与产物校验**
-  （DLL 导出 `ll_mod_load`、manifest 的 `platform=client`、内嵌字体资源、导入表），
-  没有进游戏实测。若进游戏后悬浮窗没有出现，先看 `mods\lmss\data\logs.txt`：
-  其中会记录窗口查找、各个 Hook 和 D3D11On12 设备初始化的结果。
+- 已在 LeviLamina 26.60.13 客户端 + Minecraft 基岩版 1.26.60.05（Windows x64）上实测；
+  若进游戏后悬浮窗没有出现，先看 `mods\lmss\data\logs.txt`：其中会记录窗口查找、
+  各个 Hook 和 D3D11On12 设备初始化的结果。
 - GameData 的位置/朝向/速度/指向方块功能尚未移植，界面按需求显示 `N/A`。
 - 启用/禁用模组按 LeviLamina 正常生命周期实现；不建议在游戏运行中强制卸载 DLL。
+- 渲染器初始化在 LeviLamina 的 `AfterUIRenderEvent`（游戏自己的线程）中完成，不创建
+  额外后台线程；禁用模组时会移除事件监听、鼠标监听和全部 DXGI Hook，游戏可正常退出。
 
 ## 许可
 
