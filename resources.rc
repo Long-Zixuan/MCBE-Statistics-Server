@@ -3,8 +3,8 @@
 101 TTF "resources/Inter_24pt-Regular.ttf"
 
 1 VERSIONINFO
-FILEVERSION 3,1,1,0
-PRODUCTVERSION 3,1,1,0
+FILEVERSION 3,1,2,0
+PRODUCTVERSION 3,1,2,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -17,12 +17,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "LoongLy SoftWare"
             VALUE "FileDescription", "LoongLy MCBE Statistics Server (LeviLamina client mod)"
-            VALUE "FileVersion", "3.1.1"
+            VALUE "FileVersion", "3.1.2"
             VALUE "InternalName", "lmss"
             VALUE "LegalCopyright", "Copyright(C) LoongLy SoftWare 2026"
             VALUE "OriginalFilename", "lmss.dll"
             VALUE "ProductName", "LoongLy MCBE Statistics Server"
-            VALUE "ProductVersion", "3.1.1"
+            VALUE "ProductVersion", "3.1.2"
         END
     END
     BLOCK "VarFileInfo"
