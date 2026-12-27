@@ -60,7 +60,7 @@ xmake -P .
 
 - `F3`（可在 `LMSS.json` 的 `uiKey` 中改成其他 ImGuiKey 值）显示/隐藏整个悬浮窗
 - 菜单 `Windows → Font size` 调整字号（0.5–4.0）
-- 菜单 `Settings → Show Game Data` 打开后显示坐标、Yaw/Pitch、速度与指向方块
+- 菜单 `Settings → Show Game Data` 打开后显示坐标、Yaw/Pitch、速度与当前高亮方块的 ID（没有高亮方块时显示 `Block: N/A`）
 - `Hardware info` 打开 CPU / GPU / 内存信息窗口
 - `Credits` 打开版本信息
 
@@ -103,7 +103,9 @@ xmake -P .
   若进游戏后悬浮窗没有出现，先看 `mods\lmss\data\logs.txt`：其中会记录窗口查找、
   各个 Hook 和 D3D11On12 设备初始化的结果。
 - GameData 现在通过 LeviLamina 的客户端 API 实现：位置/朝向来自 `LocalPlayer`，
-  指向方块来自 `ClientInstance::getLatestHitResult()`；不在世界中时仍显示 `Game Data: N/A`。
+  当前高亮方块来自 `ClientInstance::getLatestHitResult()` + `BlockSource::getBlock()`，
+  显示 `Block: minecraft:stone (id 1)` 形式（方块类型 ID + 数字 ID），没有高亮方块时显示 `Block: N/A`；
+  不在世界中时仍显示 `Game Data: N/A`。
 - 启用/禁用模组按 LeviLamina 正常生命周期实现；不建议在游戏运行中强制卸载 DLL。
 - 渲染器初始化在 LeviLamina 的 `AfterUIRenderEvent`（游戏自己的线程）中完成，不创建
   额外后台线程；禁用模组时会移除事件监听、鼠标监听和全部 DXGI Hook，游戏可正常退出。

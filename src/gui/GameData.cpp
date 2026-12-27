@@ -3,6 +3,8 @@
 #include "ll/api/service/Bedrock.h"
 #include "mc/client/game/ClientInstance.h"
 #include "mc/client/player/LocalPlayer.h"
+#include "mc/world/level/BlockSource.h"
+#include "mc/world/level/block/Block.h"
 #include "mc/world/phys/HitResult.h"
 
 #include <chrono>
@@ -55,10 +57,12 @@ GameDataInfo getGameData() {
     // The client keeps the latest block/entity hit result updated every frame.
     HitResult const& hit = client->getLatestHitResult();
     if (hit.mType == HitResultType::Tile) {
-        info.hasBlock = true;
-        info.blockX   = hit.mBlock.x;
-        info.blockY   = hit.mBlock.y;
-        info.blockZ   = hit.mBlock.z;
+        if (auto* region = client->getRegion()) {
+            Block const& block = region->getBlock(hit.mBlock);
+            info.hasBlock    = true;
+            info.blockId     = block.getTypeName();
+            info.blockItemId = block.getBlockItemId();
+        }
     }
 
     // Speed is derived from position deltas (blocks per second), sampled on

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 struct GameDataInfo {
     bool valid = false;
     float posX = 0.0f;
@@ -13,9 +15,8 @@ struct GameDataInfo {
     float speedZ = 0.0f;
     float speedH = 0.0f; // horizontal speed (blocks per second)
     bool hasBlock = false;
-    int blockX = 0;
-    int blockY = 0;
-    int blockZ = 0;
+    std::string blockId;       // e.g. "minecraft:stone"
+    unsigned short blockItemId = 0; // numeric (legacy) block/item id
 };
 
 // Reads the local player's position / rotation / pointed block through the
