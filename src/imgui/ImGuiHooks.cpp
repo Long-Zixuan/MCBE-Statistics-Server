@@ -269,6 +269,7 @@ void initImGuiHooks() {
 
         if (renderType == kiero::RenderType::D3D12) {
             Logger::log("D3D12 Detected");
+            setGraphicsApi(GraphicsApi::D3D12);
 
             executeCommandListsHookImpl = safetyhook::create_inline(
                     kiero::getMethod<&ID3D12CommandQueue::ExecuteCommandLists>(), &executeCommandListsHook);
@@ -280,6 +281,8 @@ void initImGuiHooks() {
             Logger::log("Hooked resizeBuffers1");
         } else {
             Logger::log("D3D11 Detected");
+            setGraphicsApi(
+                renderType == kiero::RenderType::D3D11 ? GraphicsApi::D3D11 : GraphicsApi::Unknown);
         }
 
         auto presentAddr = reinterpret_cast<void*>(kiero::getMethod<&IDXGISwapChain::Present>());

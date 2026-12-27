@@ -234,6 +234,7 @@ void updateImGui()
 				ImGui::Text("GPU: %s", getGpuName().c_str());
 				uint64_t vram = getGpuMemoryBytes();
 				ImGui::Text("VRAM: %.1f GB", (double)vram / (1024.0 * 1024.0 * 1024.0));
+				ImGui::Text("Graphics API: %s", getGraphicsApiName());
 
 				ImGui::SeparatorText("Memory Info");
 				uint64_t totalMem = getTotalMemoryBytes();

@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <combaseapi.h>
 #include <comdef.h>
+#include <atomic>
 #include <cstring>
 #include <d3dkmthk.h>
 #include <dxgi1_6.h>
@@ -15,6 +16,7 @@
 
 namespace {
 LUID g_currentLuid = {};
+std::atomic<GraphicsApi> g_graphicsApi{GraphicsApi::Unknown};
 
 std::string wideToNarrow(const wchar_t *w) 
 {
@@ -32,6 +34,29 @@ std::string wideToNarrow(const wchar_t *w)
 void setCurrentAdapterLuid(LUID luid) 
 {
 	g_currentLuid = luid;
+}
+
+void setGraphicsApi(GraphicsApi api) 
+{
+	g_graphicsApi.store(api, std::memory_order_relaxed);
+}
+
+GraphicsApi getGraphicsApi() 
+{
+	return g_graphicsApi.load(std::memory_order_relaxed);
+}
+
+const char* getGraphicsApiName() 
+{
+	switch (getGraphicsApi()) 
+	{
+	case GraphicsApi::D3D12:
+		return "Direct3D 12";
+	case GraphicsApi::D3D11:
+		return "Direct3D 11";
+	default:
+		return "Unknown";
+	}
 }
 
 float getCpuUsage() 
