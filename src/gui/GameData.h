@@ -14,12 +14,12 @@ struct GameDataInfo {
     float speedY = 0.0f;
     float speedZ = 0.0f;
     float speedH = 0.0f; // horizontal speed (blocks per second)
-    bool hasBlock = false;
-    std::string blockId;       // e.g. "minecraft:stone"
-    unsigned short blockItemId = 0; // numeric (legacy) block/item id
+    bool hasHit = false;
+    std::string hitId;           // e.g. "minecraft:stone" or "minecraft:pig"
+    unsigned int hitNumericId = 0; // block item id for blocks, ActorType value for entities
 };
 
-// Reads the local player's position / rotation / pointed block through the
+// Reads the local player's position / rotation / current hit target through the
 // LeviLamina client APIs. Returns valid=false when the player is not in a
 // world (the overlay then shows "Game Data: N/A").
 GameDataInfo getGameData();

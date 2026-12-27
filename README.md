@@ -14,7 +14,7 @@
 | 配置 | `%APPDATA%\BetterRenderDragon\LMSS.json` | `mods/lmss/config/LMSS.json` |
 | 日志 | `%APPDATA%\BetterRenderDragon\logs.txt` | `mods/lmss/data/logs.txt`，同时写入 LeviLamina 日志 |
 | 输入拦截 | 字节特征码 Hook 游戏鼠标处理函数 | LeviLamina `MouseInputEvent`（ImGui 捕获鼠标时取消事件） |
-| GameData（坐标/朝向/速度/指向方块） | 特征码 Hook FMOD 监听器 | 用 LeviLamina API 读取 `ClientInstance` / `LocalPlayer` / `HitResult`，速度由坐标差计算 |
+| GameData（坐标/朝向/速度/指向目标） | 特征码 Hook FMOD 监听器 | 用 LeviLamina API 读取 `ClientInstance` / `LocalPlayer` / `HitResult`，速度由坐标差计算 |
 
 依赖只需要 LeviLamina 26.60.x 客户端；不再需要 MinHook、libhat、safetyhook、kiero 这些包。
 
@@ -60,7 +60,7 @@ xmake -P .
 
 - `F3`（可在 `LMSS.json` 的 `uiKey` 中改成其他 ImGuiKey 值）显示/隐藏整个悬浮窗
 - 菜单 `Windows → Font size` 调整字号（0.5–4.0）
-- 菜单 `Settings → Show Game Data` 打开后显示坐标、Yaw/Pitch、速度与当前高亮方块的 ID（没有高亮方块时显示 `Block: N/A`）
+- 菜单 `Settings → Show Game Data` 打开后显示坐标、Yaw/Pitch、速度与当前指向目标的 ID（方块或实体；没有目标时显示 `Hit: N/A`）
 - `Hardware info` 打开 CPU / GPU / 内存信息窗口
 - `Credits` 打开版本信息
 
@@ -92,7 +92,7 @@ xmake -P .
         ├── GUI.{h,cpp}        原版 ImGui 界面（主题、主窗口、菜单、Credits）
         ├── HardwareInfo.{h,cpp} 原版硬件/占用率采集（DXGI、PDH、WMI、注册表）
         ├── Options.{h,cpp}    原版配置读写（JSON）
-        └── GameData.{h,cpp}   通过 LeviLamina API 读取坐标、朝向与指向方块；速度由坐标差计算
+        └── GameData.{h,cpp}   通过 LeviLamina API 读取坐标、朝向与当前指向目标；速度由坐标差计算
 ```
 
 ## 说明与限制
@@ -103,9 +103,9 @@ xmake -P .
   若进游戏后悬浮窗没有出现，先看 `mods\lmss\data\logs.txt`：其中会记录窗口查找、
   各个 Hook 和 D3D11On12 设备初始化的结果。
 - GameData 现在通过 LeviLamina 的客户端 API 实现：位置/朝向来自 `LocalPlayer`，
-  当前高亮方块来自 `ClientInstance::getLatestHitResult()` + `BlockSource::getBlock()`，
-  显示 `Block: minecraft:stone (id 1)` 形式（方块类型 ID + 数字 ID），没有高亮方块时显示 `Block: N/A`；
-  不在世界中时仍显示 `Game Data: N/A`。
+  当前指向目标来自 `ClientInstance::getLatestHitResult()`：方块显示类型名与数字 ID，
+  实体显示 `Actor` 类型名与 `ActorType` 值，界面显示 `Hit: minecraft:stone (id 1)` 形式，
+  没有指向任何目标时显示 `Hit: N/A`；不在世界中时仍显示 `Game Data: N/A`。
 - 启用/禁用模组按 LeviLamina 正常生命周期实现；不建议在游戏运行中强制卸载 DLL。
 - 渲染器初始化在 LeviLamina 的 `AfterUIRenderEvent`（游戏自己的线程）中完成，不创建
   额外后台线程；禁用模组时会移除事件监听、鼠标监听和全部 DXGI Hook，游戏可正常退出。

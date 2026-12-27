@@ -3,6 +3,7 @@
 #include "ll/api/service/Bedrock.h"
 #include "mc/client/game/ClientInstance.h"
 #include "mc/client/player/LocalPlayer.h"
+#include "mc/world/actor/Actor.h"
 #include "mc/world/level/BlockSource.h"
 #include "mc/world/level/block/Block.h"
 #include "mc/world/phys/HitResult.h"
@@ -54,14 +55,21 @@ GameDataInfo getGameData() {
     info.pitch = rot.x;
     info.valid = true;
 
-    // The client keeps the latest block/entity hit result updated every frame.
+    // The client keeps the latest hit result updated every frame. It can point
+    // at a block (Tile) or an entity; report the identifier of whichever it is.
     HitResult const& hit = client->getLatestHitResult();
     if (hit.mType == HitResultType::Tile) {
         if (auto* region = client->getRegion()) {
             Block const& block = region->getBlock(hit.mBlock);
-            info.hasBlock    = true;
-            info.blockId     = block.getTypeName();
-            info.blockItemId = block.getBlockItemId();
+            info.hasHit       = true;
+            info.hitId        = block.getTypeName();
+            info.hitNumericId = block.getBlockItemId();
+        }
+    } else if (hit.mType == HitResultType::Entity) {
+        if (Actor* entity = hit.getEntity()) {
+            info.hasHit       = true;
+            info.hitId        = entity->getTypeName();
+            info.hitNumericId = static_cast<unsigned int>(entity->getEntityTypeId());
         }
     }
 

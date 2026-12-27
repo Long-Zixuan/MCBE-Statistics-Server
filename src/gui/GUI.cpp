@@ -213,10 +213,10 @@ void updateImGui()
 					ImGui::Text("Speed: %.2f m/s", gd.speed);
 					ImGui::Text("Speed Horizon: %.2f m/s", gd.speedH);
 					ImGui::Text("Speed XYZ: %.2f, %.2f, %.2f", gd.speedX, gd.speedY, gd.speedZ);
-					if (gd.hasBlock)
-						ImGui::Text("Block: %s (id %u)", gd.blockId.c_str(), (unsigned)gd.blockItemId);
+					if (gd.hasHit)
+						ImGui::Text("Hit: %s (id %u)", gd.hitId.c_str(), gd.hitNumericId);
 					else
-						ImGui::Text("Block: N/A");
+						ImGui::Text("Hit: N/A");
 				} 
 				else 
 				{
